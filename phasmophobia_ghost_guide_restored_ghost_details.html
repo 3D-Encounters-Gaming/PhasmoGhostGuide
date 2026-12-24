@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PHASMO // Ghost Field Guide</title>
+<style>
+:root{--bg:#080d16;--panel:#101a29;--panel2:#142236;--line:#263b52;--cyan:#63e6ee;--blue:#70aaff;--purple:#a98bff;--muted:#9aadc2;--text:#edf5ff;--green:#75e0b0;--red:#ff7185;--yellow:#ffd479}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#142a42 0,transparent 38%),radial-gradient(ellipse at 90% 15%,#211a3d 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:28px clamp(18px,4vw,56px) 22px;border-bottom:1px solid var(--line);background:#080d16cc;position:relative}
+.eyebrow{color:var(--cyan);font:700 11px/1.4 ui-monospace,monospace;letter-spacing:.22em}
+h1{font-size:clamp(30px,5vw,54px);line-height:1;margin:12px 0 10px;letter-spacing:.06em}h1 span{color:var(--cyan);text-shadow:0 0 24px #63e6ee55}
+.subtitle{color:var(--muted);max-width:760px;margin:0}
+.wrap{max-width:1450px;margin:auto;padding:24px clamp(14px,3vw,42px) 60px}
+.toolbar{display:grid;grid-template-columns:minmax(220px,1fr) auto auto;gap:12px;align-items:center;margin-bottom:18px}
+input[type=search],select,.text-input{background:#0b1421;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:12px 14px;font:inherit;min-width:0}
+button{font:inherit;color:var(--text);background:#14243a;border:1px solid #35516e;border-radius:10px;padding:10px 14px;cursor:pointer;transition:.18s}
+button:hover{border-color:var(--cyan);background:#1a3048}button.primary{background:#123440;border-color:#2e8490;color:#bdfaff}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.tab.active{background:#173d49;border-color:var(--cyan);color:#c5fbff}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;align-items:start}
+aside,.panel,.ghost-card{background:linear-gradient(155deg,#142237eF,#0e1725f5);border:1px solid var(--line);border-radius:15px;box-shadow:0 14px 40px #0003}
+aside{padding:18px;position:sticky;top:12px}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.12em;margin:0 0 12px;color:#c8e5ff}
+h3{font-size:16px;margin:0 0 8px}
+.small{font-size:12px;color:var(--muted)}
+.evidence-list{display:grid;gap:8px;margin:12px 0 16px}
+.ev{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;text-align:left;width:100%;background:#0b1421;border-color:#263b52}
+.ev .state{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ev.found{border-color:var(--green);background:#12352f}.ev.found .state{color:var(--green)}
+.ev.ruled{border-color:var(--red);background:#3b1d2b}.ev.ruled .state{color:#ff9aaa}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:8px 0}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.dot.g{background:var(--green)}.dot.r{background:var(--red)}.dot.u{background:#71849b}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.stat{padding:9px 12px;background:#0b1421;border:1px solid var(--line);border-radius:10px;font-size:12px;color:var(--muted)}.stat b{color:var(--text);font-size:16px;margin-right:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:13px}
+.ghost-card{padding:16px;min-width:0;transition:.18s}.ghost-card:hover{transform:translateY(-2px);border-color:#4b799a}
+.ghost-head{display:flex;justify-content:space-between;gap:10px;align-items:start}.ghost-head h3{font-size:18px}
+.match{font:700 10px ui-monospace,monospace;color:var(--green);border:1px solid #36765e;padding:4px 7px;border-radius:20px;white-space:nowrap}
+.behavior{color:#d4e1ef;font-size:13px;margin:12px 0}
+.evidence-tags{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.tag{font-size:10px;color:#b9cde2;background:#1b2c42;border:1px solid #304b68;padding:3px 7px;border-radius:20px}
+.tag.extra{border-color:#9475d7;color:#d8caff}
+details{border-top:1px solid var(--line);padding-top:9px;margin-top:10px}summary{cursor:pointer;color:var(--cyan);font-size:12px;font-weight:650}
+.detail-text{font-size:12px;color:#b7c8da;margin:9px 0 0}
+.smudge-line{border-top:1px solid var(--line);padding-top:9px;margin-top:10px}.smudge-line .small:last-child{color:#d6e3f1;margin-top:3px}
+.open-details{width:100%;margin-top:8px;text-align:left;color:var(--cyan);background:#0c1b2b;border-color:#31516b}
+.modal-backdrop{position:fixed;inset:0;z-index:20;background:#02060cdd;display:grid;place-items:center;padding:18px}
+.modal{width:min(720px,100%);max-height:min(88vh,900px);overflow:auto;background:linear-gradient(155deg,#17283f,#0b1421);border:1px solid #41617f;border-radius:18px;padding:22px;box-shadow:0 25px 90px #000b}
+.modal-top{display:flex;justify-content:space-between;align-items:start;gap:12px}.modal h2{font-size:23px;text-transform:none;letter-spacing:.02em;color:var(--text);margin:0}.modal-section{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.modal-section h3{color:var(--cyan);font-size:12px;text-transform:uppercase;letter-spacing:.1em}.tell-list{padding-left:20px;margin:8px 0;color:#d6e3f1}.tell-list li{margin:8px 0}.modal-close{flex:none}
+.empty{padding:35px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+.panel{padding:18px;margin-bottom:18px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.upload-area{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.upload-area label{font-size:12px;color:var(--muted);display:grid;gap:6px}
+.upload-area input[type=file]{font-size:12px;color:var(--muted);max-width:100%}
+textarea{width:100%;min-height:76px;resize:vertical;background:#0b1421;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px;font:inherit}
+.custom-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.custom-card{background:#0b1421;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.custom-card img{display:block;width:100%;height:150px;object-fit:contain;background:#050a11}
+.custom-card .body{padding:10px}.custom-card p{font-size:12px;color:#c5d4e5;white-space:pre-wrap;margin:5px 0 8px}
+.custom-card button{font-size:11px;padding:6px 9px}
+footer{margin-top:26px;border-top:1px solid var(--line);padding-top:15px;color:var(--muted);font-size:11px}
+
+.speed-panel{background:linear-gradient(155deg,#142237eF,#0e1725f5);border:1px solid var(--line);border-radius:15px;padding:18px;margin:0 0 18px}
+.speed-panel h2{margin-bottom:5px}.speed-ranges{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.range-option,.ghost-toggle{display:inline-flex;align-items:center;gap:7px;background:#0b1421;border:1px solid #304b68;border-radius:9px;padding:7px 10px;font-size:12px;color:#d7e7f7}
+.range-option input,.ghost-toggle input{accent-color:var(--cyan)}
+.speed-help{font-size:11px;color:var(--muted);margin:4px 0 0}
+.speed-line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid #263b52}
+.speed-items{display:flex;gap:6px;flex-wrap:wrap}
+.speed-chip{font-size:11px;color:#c7d9ed;background:#0b1421;border:1px solid #34506c;border-radius:8px;padding:5px 7px}
+.speed-chip.crossed{opacity:.45;text-decoration:line-through;border-color:var(--red);color:#ff9aaa}
+.speed-chip button{font-size:10px;padding:2px 5px;margin-left:4px}
+.ghost-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.ghost-card.crossed-ghost{opacity:.48;border-color:var(--red);background:linear-gradient(155deg,#2a1824,#111522)}
+.ghost-card.crossed-ghost h3{text-decoration:line-through;text-decoration-color:var(--red)}
+.ghost-card .ghost-toggle{padding:5px 8px}
+.ghost-card .cross-ghost{font-size:10px;padding:5px 8px;color:#ffabb7;border-color:#794253}
+.speed-summary{font:700 11px ui-monospace,monospace;color:var(--cyan)}
+.hidden{display:none!important}
+@media(max-width:800px){.layout{grid-template-columns:1fr}aside{position:static}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}}
+@media(max-width:480px){.upload-area{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr}.toolbar input{grid-column:auto}.grid{grid-template-columns:1fr}}
+
+.measure-page-intro{margin-bottom:14px}.measure-panel{background:linear-gradient(155deg,#142237ef,#0e1725f5);border:1px solid var(--line);border-radius:15px;padding:18px;margin:0 0 18px}
+.measure-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0}
+.measure-controls label{display:grid;gap:5px;color:var(--muted);font-size:11px}
+.measure-controls select{padding:8px 10px}
+.measure-readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin:12px 0}
+.measure-readout{background:#0b1421;border:1px solid var(--line);border-radius:10px;padding:10px}
+.measure-readout span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.measure-readout strong{font:700 22px ui-monospace,monospace;color:var(--cyan)}
+.tap-button{min-width:190px;min-height:76px;font-size:17px;font-weight:750;letter-spacing:.03em}
+.tap-button small{display:block;font-size:10px;font-weight:500;color:#a9c4d9}
+.measure-results{font-size:12px;color:#d4e5f5;margin-top:10px}
+.measure-results .possible{display:inline-block;background:#102e35;border:1px solid #367b83;border-radius:7px;padding:4px 7px;margin:4px 4px 0 0}
+.measure-results .none{color:var(--muted)}
+@media(max-width:480px){.tap-button{width:100%}}
+
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow">FIELD SYSTEM // INVESTIGATION DATABASE</div>
+<h1>PHASMO <span>// GHOST GUIDE</span></h1>
+<p class="subtitle">Track evidence and hunt speeds, narrow or cross off ghosts, review unique behaviors, and keep your own visual notes. Built as a local, single-file companion.</p>
+</header>
+<main class="wrap">
+<div class="toolbar">
+<input id="search" type="search" placeholder="Search ghost names or behavior…" aria-label="Search ghosts">
+<button class="primary" id="allBtn">View all ghosts</button>
+<button id="clearBtn">Reset evidence</button>
+</div>
+<div class="tabs">
+<button class="tab active" data-view="finder">Evidence finder</button>
+<button class="tab" data-view="measure">Speed tools</button>
+<button class="tab" data-view="gallery">My reference images</button>
+</div>
+<section id="finderView">
+<div class="layout">
+<aside>
+<h2>Evidence tracker</h2>
+<p class="small">Tap once for <b style="color:var(--green)">FOUND</b>, twice for <b style="color:var(--red)">RULED OUT</b>, and again to clear. Ghosts update automatically.</p>
+<div class="evidence-list" id="evidenceList"></div>
+<div class="legend"><span><i class="dot g"></i>Found</span><span><i class="dot r"></i>Ruled out</span><span><i class="dot u"></i>Unknown</span></div>
+<button id="clearEvidence" style="width:100%">Clear evidence marks</button>
+<p class="small" style="margin-top:14px">Special case: The Mimic can show fake Ghost Orbs. A found Orb does not eliminate it.</p>
+</aside>
+<div>
+<div class="stats">
+<div class="stat"><b id="shownCount">30</b> ghosts shown</div>
+<div class="stat"><b id="foundCount">0</b> evidence found</div>
+<div class="stat"><b id="ruledCount">0</b> evidence ruled out</div>
+</div>
+
+
+<div id="ghostGridEvidence" class="grid"></div>
+<div id="noResults" class="empty hidden">No ghosts match those evidence marks. Clear or review your selections.</div>
+</div>
+</div>
+</section>
+<section id="measureView" class="hidden">
+<section class="speed-panel" aria-label="Ghost speed filters">
+<h2>Hunt speed filters</h2>
+<p class="small">Select one or more speed ranges to keep matching ghosts in the list. Turn ranges off to remove them from the filter. A ghost can match if any of its active speed variants overlap a selected range.</p>
+<div id="speedRanges" class="speed-ranges"></div>
+<div class="speed-line"><span class="speed-help">Ghost selection: use each card’s Include checkbox. Cross out a ghost or an individual speed when you want to rule it out without deleting its reference.</span><span id="speedMatchCount" class="speed-summary"></span></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+<button type="button" id="selectAllGhosts">Select all ghosts</button>
+<button type="button" id="clearSpeedMarks">Clear crossed-out speeds &amp; ghosts</button>
+<button type="button" id="resetSpeedFilters">Reset speed ranges</button>
+</div>
+</section>
+<div class="panel" style="margin-top:18px"><div class="panel-head"><h2 style="margin:0">Ghost speed reference</h2><span class="small">Ghosts matching the selected speed ranges</span></div><div id="ghostGridSpeed" class="grid"></div><div id="noSpeedResults" class="empty hidden">No ghosts match the selected speed ranges. Try enabling more ranges or restoring crossed-out speeds.</div></div>
+</section>
+
+<div class="panel measure-page-intro"><div class="eyebrow">FIELD TOOL // HUNT ANALYSIS</div><h2 style="font-size:22px;text-transform:none;letter-spacing:.02em;margin:5px 0 6px">Ghost speed tools</h2><p class="small">Speed reference filters and footstep timing are kept here, separate from the main evidence finder.</p></div>
+<section class="measure-panel" aria-label="Measure ghost footsteps">
+<h2>Measure a ghost's speed</h2>
+<p class="small">During a hunt, tap once on every footstep (or press <b>T</b>). Four taps give an initial estimate; more taps improve accuracy. Keep a steady rhythm and measure one hunt at a time.</p>
+<div class="measure-controls">
+<label>Game ghost speed setting<select id="measureDifficulty"><option value="0.5">50%</option><option value="0.75">75%</option><option value="1" selected>100%</option><option value="1.25">125%</option><option value="1.5">150%</option></select></label>
+<label style="display:flex;align-items:center;gap:7px;padding:8px 0"><input type="checkbox" id="measureBloodMoon"> Blood Moon (+15% speed)</label>
+<label style="display:flex;align-items:center;gap:7px;padding:8px 0"><input type="checkbox" id="measureLos"> Ghost could see me (may have accelerated)</label>
+</div>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+<button type="button" class="primary tap-button" id="tapFootstep">TAP FOOTSTEP<small>or press T · 0 taps</small></button>
+<button type="button" id="resetFootsteps">Start over</button>
+</div>
+<div class="measure-readouts" aria-live="polite">
+<div class="measure-readout"><span>Steps per minute</span><strong id="measureSpm">—</strong></div>
+<div class="measure-readout"><span>Measured speed</span><strong id="measureSpeed">—</strong></div>
+<div class="measure-readout"><span>Adjusted speed</span><strong id="measureAdjusted">—</strong></div>
+<div class="measure-readout"><span>Footstep taps</span><strong id="measureTapCount">0</strong></div>
+</div>
+<div id="measureStatus" class="small" aria-live="polite">Tap on every footstep you hear. Your first tap starts the measurement.</div>
+<div id="measureMatches" class="measure-results"></div>
+</section>
+</section>
+<div id="ghostModal" class="modal-backdrop hidden" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+ <div class="modal"><div class="modal-top"><div><div class="eyebrow">FIELD NOTES // UNIQUE IDENTIFIERS</div><h2 id="modalTitle">Ghost</h2></div><button id="modalClose" class="modal-close" aria-label="Close details">Close ✕</button></div>
+ <div class="modal-section"><h3>Behavior overview</h3><p id="modalOverview" class="behavior"></p></div>
+ <div class="modal-section"><h3>Unique tells to watch for</h3><ul id="modalTells" class="tell-list"></ul></div>
+ <div class="modal-section"><h3>Quick identification reminder</h3><p id="modalReminder" class="detail-text"></p></div>
+ <div class="modal-section"><h3>Incense / smudge blind time</h3><p id="modalSmudgeTime" class="detail-text"></p></div>
+ <div class="modal-section"><h3>Journal evidence</h3><div id="modalEvidence" class="evidence-tags"></div></div>
+ </div>
+</div>
+<section id="galleryView" class="hidden">
+<div class="panel">
+<div class="panel-head"><div><h2>Personal reference library</h2><div class="small">Import screenshots or photos and attach your own captions. Your entries stay in this browser on this device.</div></div></div>
+<div class="upload-area">
+<label>Image file<input id="imageFile" type="file" accept="image/*"></label>
+<label>Caption / notes<textarea id="imageCaption" placeholder="What does this image show? Add a clue, test, or reminder…"></textarea></label>
+</div>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px">
+<button class="primary" id="addImage">Add to my references</button>
+<span class="small" id="uploadStatus">Images are stored locally in this browser.</span>
+</div>
+</div>
+<div id="customGrid" class="custom-grid"></div>
+<div id="noCustom" class="empty">No reference images yet. Import an image and add a caption above.</div>
+</section>
+<footer>
+Ghost evidence and behavior reference: <a href="https://www.phasmopedia.com/en/" target="_blank" rel="noopener" style="color:var(--cyan)">Phasmopedia</a> (game version v0.21.1.0; speed reference checked Dec 17, 2026). Speed values include conditional hunt states and are approximate reference values; line-of-sight acceleration and ghost abilities can change observed speed. Fan-made companion; not affiliated with Kinetic Games. Behavior summaries are concise reminders, not a substitute for in-game testing.
+</footer>
+</main>
+<script>
+const E=["EMF Level 5","Spirit Box","Ultraviolet","Ghost Orb","Ghost Writing","Freezing Temperatures","D.O.T.S Projector"];
+const ghosts=[
+["Aswang",["Ghost Writing","Freezing Temperatures","D.O.T.S Projector"],"Starts slowly, then accelerates faster than other ghosts when it sees a player. Cannot kill players inside official hiding spots; a hunt ends if all players are safely hidden.","Watch its unusual line-of-sight acceleration and hiding-spot weakness."],
+["Banshee",["Ultraviolet","Ghost Orb","D.O.T.S Projector"],"Chooses one player at the start of the contract and focuses on that target. Has a distinctive scream detectable with directional audio equipment.","Track whether it consistently targets one player; listen for its unique wail."],
+["Dayan",["EMF Level 5","Ghost Orb","Spirit Box"],"Its speed and hunt threshold react to nearby player movement: it is faster when someone moves and slower when they stand still.","Compare its hunt speed while a nearby player moves versus stands still."],
+["Deildegast",["EMF Level 5","Ghost Writing","D.O.T.S Projector"],"Starts extremely fast. Each different object moved slows it down; it does not gain speed from line of sight.","Track object movement between hunts and listen for its changing speed."],
+["Demon",["Ultraviolet","Ghost Writing","Freezing Temperatures"],"Can use a special ability to hunt regardless of sanity. Its hunt cooldown is shorter than normal, and incense prevents it hunting for less time.","An unusually early hunt or short post-incense cooldown can point to Demon."],
+["Deogen",["Spirit Box","Ghost Writing","D.O.T.S Projector"],"Always knows where players are during hunts. It rushes from far away, then slows dramatically when close. Can give a unique heavy-breathing Spirit Box response at very close range.","Listen for the close-range breathing response; observe its fast-to-slow hunt approach."],
+["Gallu",["EMF Level 5","Spirit Box","Ultraviolet"],"Cycles through Normal, Enraged, and Weakened states. Protective equipment interactions can change its state, affecting speed and protection behavior.","Compare its behavior before and after salt, incense, or crucifix interactions."],
+["Goryo",["EMF Level 5","Ultraviolet","D.O.T.S Projector"],"Its D.O.T.S. silhouette is only visible through a video camera when nobody is in the ghost room. It does not change its favourite room.","Check D.O.T.S. remotely with the room empty; a favourite-room change rules it out."],
+["Hantu",["Ultraviolet","Ghost Orb","Freezing Temperatures"],"Moves faster in colder rooms and slower in warmer ones. With the breaker off, it can show visible freezing breath during a hunt. Cannot turn the breaker on.","Compare speed across temperatures; look for visible breath when the breaker is off."],
+["Jinn",["EMF Level 5","Ultraviolet","Freezing Temperatures"],"With the breaker on, it can rush a distant player at increased speed. It cannot turn the breaker off and can drain nearby sanity using its ability.","A Jinn cannot switch off the breaker; watch for its breaker-related speed burst."],
+["Kormos",["Spirit Box","Ultraviolet","Ghost Orb"],"Has unusually strong hearing and can detect footsteps from far away, but has poor sight. Staying still can prevent it locating you by sound.","Test whether it reacts to footsteps while ignoring a motionless player."],
+["Mare",["Spirit Box","Ghost Orb","Ghost Writing"],"Hates light: it cannot turn lights on and may switch off a light soon after a player turns it on. Its hunt threshold changes with room lighting.","Test a nearby light switch; a Mare cannot turn a light on."],
+["Moroi",["Spirit Box","Ghost Writing","Freezing Temperatures"],"Curses a player through an audio response. The curse accelerates passive sanity drain, and its hunt speed increases as average sanity falls. Incense blinds it longer during hunts.","Watch for unusually fast sanity drain and speed that rises as team sanity drops."],
+["Myling",["EMF Level 5","Ultraviolet","Ghost Writing"],"Its footsteps and vocal sounds are quieter during hunts. Electronic interference may begin before its footsteps become audible nearby.","Compare the timing of equipment interference and footsteps during a hunt."],
+["Obake",["EMF Level 5","Ultraviolet","Ghost Orb"],"Can briefly shapeshift into another ghost model during a hunt. May leave unusual fingerprints, including a six-fingered print, and can sometimes leave no UV evidence.","Look for a mid-hunt model change or an unusual fingerprint pattern."],
+["Obambo",["Ultraviolet","Ghost Writing","D.O.T.S Projector"],"Switches between Calm and Aggressive personalities about every two minutes, even during a hunt. The states have different speeds and hunt thresholds.","Track its alternating behavior over time; it can switch state mid-hunt."],
+["Oni",["EMF Level 5","Freezing Temperatures","D.O.T.S Projector"],"Is more active around players and stays visible for more of a hunt because of its blinking pattern. Cannot produce mist-form ghost events.","Watch its hunt visibility and remember that a mist-form event rules it out."],
+["Onryo",["Spirit Box","Ghost Orb","Freezing Temperatures"],"Fire is a deterrent, but after it blows out every third flame it can attempt a hunt regardless of sanity. Lit flames can act like crucifixes.","Track flame extinguishes and whether a nearby flame prevents a hunt."],
+["Phantom",["Spirit Box","Ultraviolet","D.O.T.S Projector"],"Disappears from ghost photographs. During hunts it is harder to see because of its longer periods of invisibility. Can roam toward a player.","Take a ghost photo and watch its hunt blink pattern."],
+["Poltergeist",["Spirit Box","Ultraviolet","Ghost Writing"],"Throws objects more frequently and forcefully than other ghosts. Can perform a multi-object burst often called a Polty Bomb.","Watch for several objects being thrown together with unusual force."],
+["Raiju",["EMF Level 5","Ghost Orb","D.O.T.S Projector"],"Moves faster near active electronics and can hunt at a higher sanity threshold when electronics are nearby. Disrupts electronics from farther away.","Compare hunt speed with active electronics nearby versus switched off."],
+["Revenant",["Ghost Orb","Ghost Writing","Freezing Temperatures"],"Moves very slowly while it has not detected a player. Once it detects a player or nearby electronics, it accelerates dramatically.","Listen for the sharp contrast between its slow searching and fast pursuit."],
+["Shade",["EMF Level 5","Ghost Writing","Freezing Temperatures"],"Very shy: with a player in the same room it will not hunt or perform many interactions and events. Its activity rises as average sanity falls.","Stay in the room and note prolonged inactivity; a hunt in the same room rules it out."],
+["Spirit",["EMF Level 5","Spirit Box","Ghost Writing"],"Has no major active power. Its distinctive test is the longer cooldown after incense: 180 seconds before it can hunt again.","Smudge it and time the next hunt; the Spirit's cooldown is unusually long."],
+["Thaye",["Ghost Orb","Ghost Writing","D.O.T.S Projector"],"Starts young, fast, and aggressive, then ages when players spend time near it. It becomes slower and less active as it ages; it does not accelerate through line of sight.","Ask the Ouija Board its age at different points and compare its speed over time."],
+["The Mimic",["Spirit Box","Ultraviolet","Freezing Temperatures"],"Copies another ghost's behavior and abilities, changing its chosen ghost periodically. It always produces extra fake Ghost Orbs; those are not one of its three journal evidence types.","Treat Ghost Orbs carefully: The Mimic can show them even though they are not part of its actual evidence set."],
+["The Twins",["EMF Level 5","Spirit Box","Freezing Temperatures"],"Can interact at two different distances. Hunts alternate between a slower and faster speed, with the hunt starting near the relevant interaction location.","Look for distant paired interactions and alternating hunt speeds."],
+["Wraith",["EMF Level 5","Spirit Box","D.O.T.S Projector"],"Can teleport to a player and leave EMF at the destination. Never steps in salt.","Place salt in likely paths; undisturbed salt can be a strong clue."],
+["Yokai",["Spirit Box","Ghost Orb","D.O.T.S Projector"],"Talking near it can raise its hunt threshold. During hunts it has a very short detection range for voices and electronics.","Test whether it fails to detect voice or electronics from normal ghost distances."],
+["Yurei",["Ghost Orb","Freezing Temperatures","D.O.T.S Projector"],"Can fully close a door and drain nearby sanity. Incense temporarily traps it in its favourite room, preventing roaming out.","Watch for its distinctive full door-close interaction and test room confinement after incense."]
+];
+// Phasmopedia speed reference (v0.21.1.0, Dec 17 2026).
+// Each entry is a hunt-speed state/range in metres per second.
+const speedData={
+"Aswang":[["Normal",1.53,1.53],["Sees you",1.53,2.52]],
+"Banshee":[["Normal → line of sight",1.7,2.81]],
+"Dayan":[["Player standing still",1.2,1.2],["Player moving nearby",2.25,2.25]],
+"Deildegast":[["Start of investigation",3,3],["After object movement",0.4,3]],
+"Demon":[["Normal → line of sight",1.7,2.81]],
+"Deogen":[["Far away",3,3],["Closing in",0.4,3]],
+"Gallu":[["Weakened / normal / enraged",1.36,1.955]],
+"Goryo":[["Normal → line of sight",1.7,2.81]],
+"Hantu":[["Warm room",1.4,1.4],["Cold room (below 0°C)",2.7,2.7]],
+"Jinn":[["Normal",1.7,1.7],["Distant line of sight, breaker on",2.5,2.5]],
+"Kormos":[["Wandering",1.7,1.7],["Detects noise",2.21,2.21]],
+"Mare":[["Normal → line of sight",1.7,2.81]],
+"Moroi":[["At 50% sanity",1.5,1.5],["At 0% sanity",2.25,2.25]],
+"Myling":[["Normal → line of sight",1.7,2.81]],
+"Obake":[["Normal → line of sight",1.7,2.81]],
+"Obambo":[["Calm",1.445,1.445],["Aggressive",1.955,1.955]],
+"Oni":[["Normal → line of sight",1.7,2.81]],
+"Onryo":[["Normal → line of sight",1.7,2.81]],
+"Phantom":[["Normal → line of sight",1.7,2.81]],
+"Poltergeist":[["Normal → line of sight",1.7,2.81]],
+"Raiju":[["Normal",1.7,1.7],["Near active electronics",2.5,2.5]],
+"Revenant":[["Searching",1,1],["Detected player",3,3]],
+"Shade":[["Normal → line of sight",1.7,2.81]],
+"Spirit":[["Normal → line of sight",1.7,2.81]],
+"Thaye":[["Young",2.75,2.75],["Old",1,1]],
+"The Mimic":[["Copies another ghost",0.4,3]],
+"The Twins":[["Slow twin",1.5,1.5],["Fast twin",1.9,1.9]],
+"Wraith":[["Normal → line of sight",1.7,2.81]],
+"Yokai":[["Normal → line of sight",1.7,2.81]],
+"Yurei":[["Normal → line of sight",1.7,2.81]]
+};
+// Incense (smudge) blinding duration during an active hunt. Most ghosts: 5 s.
+// Moroi: 7 s. Gallu varies by state: enraged 4 s, normal 5 s, weakened 6 s.
+const smudgeBlindTime={
+ "Moroi":"7 seconds",
+ "Gallu":"4 seconds enraged · 5 seconds normal · 6 seconds weakened"
+};
+function smudgeBlindText(name){
+ return smudgeBlindTime[name]||"5 seconds (standard)";
+}
+const speedRanges=[
+ {id:"under15",label:"Below 1.5 m/s",min:0,max:1.499},
+ {id:"15to169",label:"1.5–1.69 m/s",min:1.5,max:1.699},
+ {id:"170",label:"1.7 m/s",min:1.7,max:1.7},
+ {id:"171to199",label:"1.71–1.99 m/s",min:1.701,max:1.999},
+ {id:"2to249",label:"2.0–2.49 m/s",min:2,max:2.499},
+ {id:"250to279",label:"2.5–2.79 m/s",min:2.5,max:2.799},
+ {id:"280plus",label:"2.8+ m/s",min:2.8,max:99}
+];
+const selectedRanges=new Set(speedRanges.map(r=>r.id));
+const includedGhosts=new Set(ghosts.map(g=>g[0]));
+const crossedGhosts=new Set();
+const crossedSpeeds=new Set();
+const states=Object.fromEntries(E.map(x=>[x,0]));
+const labels=["UNKNOWN","FOUND","RULED OUT"];
+const evidenceList=document.getElementById("evidenceList");
+const evidenceGrid=document.getElementById("ghostGridEvidence");
+const speedGrid=document.getElementById("ghostGridSpeed");
+const search=document.getElementById("search");
+let showAll=false;
+function renderEvidence(){
+ evidenceList.innerHTML="";
+ E.forEach(ev=>{const b=document.createElement("button");b.className="ev "+(states[ev]===1?"found":states[ev]===2?"ruled":"");b.innerHTML=`<span>${ev}</span><span class="state">${labels[states[ev]]}</span>`;b.onclick=()=>{states[ev]=(states[ev]+1)%3;renderEvidence();renderGhosts()};evidenceList.appendChild(b)});
+ document.getElementById("foundCount").textContent=E.filter(x=>states[x]===1).length;
+ document.getElementById("ruledCount").textContent=E.filter(x=>states[x]===2).length;
+}
+function speedKey(name,index){return name+"::"+index}
+function renderSpeedRanges(){
+ const box=document.getElementById("speedRanges");box.innerHTML="";
+ speedRanges.forEach(r=>{
+  const label=document.createElement("label");label.className="range-option";
+  const cb=document.createElement("input");cb.type="checkbox";cb.checked=selectedRanges.has(r.id);
+  cb.onchange=()=>{cb.checked?selectedRanges.add(r.id):selectedRanges.delete(r.id);renderGhosts()};
+  label.append(cb,document.createTextNode(r.label));box.append(label);
+ });
+}
+function speedMatches(name){
+ const entries=speedData[name]||[];
+ const active=entries.filter((v,i)=>!crossedSpeeds.has(speedKey(name,i)));
+ if(!selectedRanges.size)return false;
+ return active.some(v=>selectedRanges.has?speedRanges.some(r=>selectedRanges.has(r.id)&&v[1]<=r.max&&v[2]>=r.min):false);
+}
+function activeSpeedText(name){
+ return (speedData[name]||[]).map((v,i)=>({v,i})).map(({v,i})=>{
+  const crossed=crossedSpeeds.has(speedKey(name,i));
+  const range=v[1]===v[2]?v[1].toFixed(v[1]%1?2:1):v[1].toFixed(2)+"–"+v[2].toFixed(2);
+  return `<span class="speed-chip ${crossed?"crossed":""}">${v[0]}: ${range} m/s <button type="button" data-speed="${i}" aria-label="${crossed?"Restore":"Cross out"} ${v[0]} speed">${crossed?"Restore":"Cross out"}</button></span>`;
+ }).join("");
+}
+function candidates(applySpeedFilter){
+ const q=search.value.trim().toLowerCase();
+ return ghosts.filter(g=>{
+  const found=E.filter(e=>states[e]===1),ruled=E.filter(e=>states[e]===2);
+  const ok=found.every(e=>g[1].includes(e)|| (g[0]==="The Mimic"&&e==="Ghost Orb")) && ruled.every(e=>!g[1].includes(e));
+  const manuallyIncluded=includedGhosts.has(g[0])&&!crossedGhosts.has(g[0]);
+  const speedOk=speedMatches(g[0]);
+  return manuallyIncluded&&(!applySpeedFilter||speedOk)&&(showAll||ok)&&(!q||(g[0]+" "+g[2]+" "+g[3]).toLowerCase().includes(q));
+ });
+}
+const tellDetails={
+"Aswang":["Its hunt begins at a notably slow pace.","When it gets line of sight on a player, it accelerates rapidly; breaking line of sight is especially important.","Players in official hiding spots are safe from its attack; if everyone is safely hidden, the hunt ends."],
+"Banshee":["It selects one player as its target and prioritizes that player.","A parabolic microphone can pick up its distinctive scream.","If the target leaves, dies, or is otherwise unavailable, its targeting behavior can change; compare who it follows over multiple hunts."],
+"Dayan":["Movement from nearby players affects its hunt speed: movement makes it faster, standing still makes it slower.","Nearby movement also affects its hunt threshold.","Compare behavior with a player moving and then standing still at a safe distance."],
+"Deildegast":["It starts at a very high movement speed.","Each different object moved during the investigation reduces its speed; repeating the same object does not stack the same way.","It does not use the usual line-of-sight acceleration."],
+"Demon":["It can initiate a hunt at unusually high sanity, including through its ability regardless of sanity.","Its normal hunt cooldown is shorter than most ghosts.","Incense prevents it from hunting for a shorter period than it does for most ghosts."],
+"Deogen":["It knows player locations during hunts, so hiding does not fool it.","It moves very quickly when far away, then becomes extremely slow when close to a player.","A Spirit Box response at very close range can produce distinctive heavy breathing."],
+"Gallu":["It cycles between Normal, Enraged, and Weakened states.","Protective equipment interactions can push it into a different state.","Its speed and interaction with protective equipment vary by state, so compare behavior before and after using protection."],
+"Goryo":["D.O.T.S. evidence is only visible through a video camera.","The room must be empty of players for its D.O.T.S. silhouette to appear.","It does not change its favourite room."],
+"Hantu":["Its speed is strongly affected by room temperature: colder areas make it faster.","With the breaker off, it can show visible freezing breath during a hunt.","It cannot turn the breaker on, so breaker and temperature changes are useful checks."],
+"Jinn":["With the breaker on, it can use a speed burst toward a distant player in line of sight.","It cannot directly turn the breaker off.","Its sanity-draining ability can cause an EMF reading at the breaker when it affects a nearby player."],
+"Kormos":["It has unusually strong hearing and can detect footsteps from much farther away than most ghosts.","Its sight is poor; standing still can prevent it locating a player through sound.","Test sound detection carefully: stop moving and speaking, then compare with the response to footsteps."],
+"Mare":["It cannot turn lights on.","It may turn off a light shortly after a player switches it on.","It is more willing to hunt in darkness and less willing when the room is brightly lit."],
+"Moroi":["A Spirit Box or parabolic microphone response can curse a player.","The curse causes that player's passive sanity drain to increase.","Its hunt speed increases as average team sanity falls; incense blinds it for longer during hunts."],
+"Myling":["Its footsteps and vocal sounds are quieter during hunts.","At close range, electronic interference can begin before its footsteps become audible.","Use a dropped electronic item and compare the interference timing with the sound of its footsteps."],
+"Obake":["It can briefly change ghost model during a hunt.","Its UV fingerprints can be unusual, including a six-finger handprint.","It has a chance to leave no UV fingerprint after an interaction that normally would leave one."],
+"Obambo":["It alternates between Calm and Aggressive states on a roughly two-minute cycle.","The state can change during a hunt.","Its speed and hunt threshold differ between the two states, creating noticeable shifts in behavior."],
+"Oni":["It is visible for longer during hunts because it blinks less often.","It is more active when players are nearby.","It cannot create the mist-form ghost event."],
+"Onryo":["Flames can prevent it from hunting, acting similarly to a crucifix while lit and in range.","After it blows out every third flame, it can attempt a hunt regardless of sanity.","Track the number of flames it extinguishes and whether a nearby flame blocks a hunt attempt."],
+"Phantom":["It disappears from a ghost photo, even though the photo can still register correctly.","During a hunt, it spends longer invisible between appearances than most ghosts.","It can roam toward a player, so an unexpected ghost event near someone can be a clue."],
+"Poltergeist":["It throws objects more often and with greater force than other ghosts.","It can throw several nearby objects in one burst, commonly called a Polty Bomb.","A pile of throwable objects makes its multi-object ability easier to notice."],
+"Raiju":["It gains speed near active electronic equipment during a hunt.","Electronics can raise its hunt threshold.","Its electronic disruption range is larger than usual; compare behavior with equipment on and off."],
+"Revenant":["It moves very slowly while it has not detected a player.","Once it detects a player, it accelerates dramatically toward them.","The sudden change from slow wandering to a fast chase is its key tell."],
+"Shade":["It is reluctant to interact or perform events when a player is in the same room.","It will not initiate a hunt while a player is in its room.","Its activity tends to increase as average sanity drops, but room presence remains the key test."],
+"Spirit":["It has no major active power that creates a distinctive hunt behavior.","After incense, it cannot hunt for 180 seconds, longer than the standard ghost cooldown.","Time the next hunt after incense to distinguish it from other ghosts."],
+"Thaye":["It begins young, fast, and more active.","Spending time near it causes it to age, reducing its speed and activity.","The Ouija Board age question can help confirm that its age has changed."],
+"The Mimic":["It copies the behavior and abilities of other ghost types, changing which one it imitates over time.","It always produces extra fake Ghost Orbs, even though Ghost Orbs are not one of its three journal evidence types.","A behavior that seems to change from one ghost type to another can point toward The Mimic."],
+"The Twins":["It can interact from two different locations or distances, creating a pattern of far and near interactions.","Hunts can be faster or slower depending on which twin initiates the hunt.","Compare interaction locations and listen for the difference in hunt speed."],
+"Wraith":["It never steps in salt, even when it walks over a salt pile.","It can teleport to a player and create an EMF reading at the destination.","A teleport can make it seem to appear unexpectedly near a player."],
+"Yokai":["Talking near it can raise its hunt threshold.","During a hunt, its detection range for voices and electronics is very short.","It may fail to detect a player speaking or using electronics from a distance that would alert most ghosts."],
+"Yurei":["It can fully close a door in one motion, unlike the smaller door movements many ghosts make.","Its ability can drain nearby player sanity.","Incense used in its favourite room temporarily traps it there and prevents it roaming out."]
+};
+function openGhost(g){
+ const modal=document.getElementById("ghostModal");
+ document.getElementById("modalTitle").textContent=g[0];
+ document.getElementById("modalOverview").textContent=g[2];
+ document.getElementById("modalTells").innerHTML=(tellDetails[g[0]]||[g[3]]).map(x=>`<li>${x}</li>`).join("");
+ document.getElementById("modalReminder").textContent=g[3];
+ document.getElementById("modalSmudgeTime").textContent=smudgeBlindText(g[0])+" while blinded by Incense during a hunt. This is separate from the post-smudge hunt-prevention cooldown (usually 90 s; 180 s for Spirit and 60 s for Demon).";
+ document.getElementById("modalEvidence").innerHTML=g[1].map(e=>`<span class="tag">${e}</span>`).join("")+(g[0]==="The Mimic"?'<span class="tag extra">Extra fake Ghost Orbs</span>':"");
+ modal.hidden=false;modal.classList.remove("hidden");document.body.style.overflow="hidden";
+}
+function closeGhost(){const modal=document.getElementById("ghostModal");modal.classList.add("hidden");modal.hidden=true;document.body.style.overflow=""}
+document.getElementById("modalClose").onclick=closeGhost;
+document.getElementById("ghostModal").addEventListener("click",e=>{if(e.target.id==="ghostModal")closeGhost()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeGhost()});
+function renderGhosts(){
+ const evidenceList=candidates(false), speedList=candidates(true);
+ document.getElementById("shownCount").textContent=evidenceList.length;
+ document.getElementById("noResults").classList.toggle("hidden",evidenceList.length!==0);
+ document.getElementById("noSpeedResults").classList.toggle("hidden",speedList.length!==0);
+ const totalActive=ghosts.filter(g=>includedGhosts.has(g[0])&&!crossedGhosts.has(g[0])).length;
+ document.getElementById("speedMatchCount").textContent=`${speedList.length} matching / ${totalActive} selected`;
+ function drawCards(target,list){
+  target.innerHTML="";
+  list.forEach(g=>{
+   const card=document.createElement("article");card.className="ghost-card"+(crossedGhosts.has(g[0])?" crossed-ghost":"");card.tabIndex=0;
+   const found=E.filter(e=>states[e]===1);
+   card.innerHTML=`<div class="ghost-head"><h3>${g[0]}</h3>${found.length?'<span class="match">POSSIBLE</span>':''}</div><p class="behavior">${g[2]}</p><div class="evidence-tags">${g[1].map(e=>`<span class="tag">${e}</span>`).join("")}${g[0]==="The Mimic"?'<span class="tag extra">Fake Ghost Orbs</span>':''}</div>
+   <div class="speed-line"><b class="small">HUNT SPEEDS</b><div class="speed-items">${activeSpeedText(g[0])}</div></div>
+   <div class="speed-line smudge-line"><b class="small">INCENSE BLIND TIME</b><div class="small">${smudgeBlindText(g[0])}</div></div>
+   <div class="ghost-actions"><label class="ghost-toggle"><input type="checkbox" class="include-ghost" ${includedGhosts.has(g[0])?"checked":""}> Include</label><button type="button" class="cross-ghost">${crossedGhosts.has(g[0])?"Restore ghost":"Cross out ghost"}</button><button type="button" class="open-details">View unique tells →</button></div>`;
+   card.querySelector(".include-ghost").onchange=e=>{e.target.checked?includedGhosts.add(g[0]):includedGhosts.delete(g[0]);renderGhosts()};
+   card.querySelector(".cross-ghost").onclick=()=>{crossedGhosts.has(g[0])?crossedGhosts.delete(g[0]):crossedGhosts.add(g[0]);renderGhosts()};
+   card.querySelectorAll("[data-speed]").forEach(b=>b.onclick=()=>{const k=speedKey(g[0],Number(b.dataset.speed));crossedSpeeds.has(k)?crossedSpeeds.delete(k):crossedSpeeds.add(k);renderGhosts()});
+   // Make the whole ghost card open its detailed field-notes modal.
+   // Interactive controls keep their own actions and do not trigger the modal.
+   card.setAttribute("role","button");
+   card.setAttribute("aria-label",`Open detailed information for ${g[0]}`);
+   card.addEventListener("click",e=>{
+    if(e.target.closest("button, input, label")) return;
+    openGhost(g);
+   });
+   card.addEventListener("keydown",e=>{
+    if((e.key==="Enter"||e.key===" ") && e.target===card){e.preventDefault();openGhost(g)}
+   });
+   card.querySelector(".open-details").onclick=()=>openGhost(g);
+   target.appendChild(card);
+  });
+ }
+ drawCards(evidenceGrid,evidenceList);
+ drawCards(speedGrid,speedList);
+}
+function reset(){E.forEach(x=>states[x]=0);showAll=false;search.value="";includedGhosts.clear();ghosts.forEach(g=>includedGhosts.add(g[0]));crossedGhosts.clear();crossedSpeeds.clear();selectedRanges.clear();speedRanges.forEach(r=>selectedRanges.add(r.id));renderEvidence();renderSpeedRanges();renderGhosts()}
+document.getElementById("clearBtn").onclick=reset;
+document.getElementById("selectAllGhosts").onclick=()=>{includedGhosts.clear();ghosts.forEach(g=>includedGhosts.add(g[0]));renderGhosts()};
+document.getElementById("clearSpeedMarks").onclick=()=>{crossedGhosts.clear();crossedSpeeds.clear();renderGhosts()};
+document.getElementById("resetSpeedFilters").onclick=()=>{selectedRanges.clear();speedRanges.forEach(r=>selectedRanges.add(r.id));renderSpeedRanges();renderGhosts()};document.getElementById("clearEvidence").onclick=()=>{E.forEach(x=>states[x]=0);showAll=false;renderEvidence();renderGhosts()};
+document.getElementById("allBtn").onclick=()=>{showAll=true;renderGhosts()};
+search.addEventListener("input",renderGhosts);
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===t));["finder","measure","gallery"].forEach(view=>document.getElementById(view+"View").classList.toggle("hidden",t.dataset.view!==view));document.getElementById("search").classList.toggle("hidden",t.dataset.view!=="finder");document.getElementById("allBtn").classList.toggle("hidden",t.dataset.view!=="finder");document.getElementById("clearBtn").classList.toggle("hidden",t.dataset.view!=="finder")});
+const DBKEY="phasmoguide_custom_refs_v1";
+function getRefs(){try{return JSON.parse(localStorage.getItem(DBKEY)||"[]")}catch{return []}}
+function saveRefs(x){try{localStorage.setItem(DBKEY,JSON.stringify(x));return true}catch{return false}}
+function renderRefs(){
+ const refs=getRefs(),box=document.getElementById("customGrid");box.innerHTML="";
+ document.getElementById("noCustom").classList.toggle("hidden",refs.length>0);
+ refs.forEach((r,i)=>{const c=document.createElement("article");c.className="custom-card";const im=document.createElement("img");im.src=r.image;im.alt="User reference image";const body=document.createElement("div");body.className="body";const p=document.createElement("p");p.textContent=r.caption||"No caption";const del=document.createElement("button");del.textContent="Remove";del.onclick=()=>{const a=getRefs();a.splice(i,1);saveRefs(a);renderRefs()};body.append(p,del);c.append(im,body);box.append(c)});
+}
+document.getElementById("addImage").onclick=()=>{
+ const file=document.getElementById("imageFile").files[0],caption=document.getElementById("imageCaption").value.trim(),status=document.getElementById("uploadStatus");
+ if(!file){status.textContent="Choose an image first.";return}
+ if(!file.type.startsWith("image/")){status.textContent="Please choose an image file.";return}
+ if(file.size>2*1024*1024){status.textContent="Please use an image under 2 MB so it can be stored locally.";return}
+ const reader=new FileReader();reader.onload=()=>{const a=getRefs();a.push({image:reader.result,caption});if(!saveRefs(a)){status.textContent="Browser storage is full. Remove some images or use smaller files.";return}document.getElementById("imageFile").value="";document.getElementById("imageCaption").value="";status.textContent="Reference added.";renderRefs()};reader.readAsDataURL(file);
+};
+renderEvidence();renderSpeedRanges();renderGhosts();renderRefs();
+
+// Footstep tap-to-measure tool. Phasmopedia's rhythm relation:
+// interval between steps = 1 / speed - 0.075 seconds.
+const footstepTimes=[];
+let lastMeasuredSpeed=null;
+const tapButton=document.getElementById("tapFootstep");
+function measureFactor(){return Number(document.getElementById("measureDifficulty").value)*(document.getElementById("measureBloodMoon").checked?1.15:1)}
+function measuredCandidates(baseSpeed){
+ const tolerance=Math.max(0.12,baseSpeed*0.09),found=[];
+ ghosts.forEach(g=>{
+  if(!includedGhosts.has(g[0])||crossedGhosts.has(g[0]))return;
+  (speedData[g[0]]||[]).forEach((v,i)=>{
+   if(crossedSpeeds.has(speedKey(g[0],i)))return;
+   if(baseSpeed>=v[1]-tolerance&&baseSpeed<=v[2]+tolerance)found.push({name:g[0],state:v[0],min:v[1],max:v[2]});
+  });
+ });
+ return found;
+}
+function updateMeasure(){
+ const count=footstepTimes.length;
+ document.getElementById("measureTapCount").textContent=count;
+ tapButton.innerHTML=`TAP FOOTSTEP<small>or press T · ${count} tap${count===1?"":"s"}</small>`;
+ if(count<2){document.getElementById("measureSpm").textContent="—";document.getElementById("measureSpeed").textContent="—";document.getElementById("measureAdjusted").textContent="—";document.getElementById("measureStatus").textContent=count?"Keep tapping on each footstep. At least 4 taps are recommended.":"Tap on every footstep you hear. Your first tap starts the measurement.";document.getElementById("measureMatches").innerHTML="";lastMeasuredSpeed=null;return}
+ const intervals=[];for(let i=1;i<count;i++)intervals.push((footstepTimes[i]-footstepTimes[i-1])/1000);
+ const avg=intervals.reduce((a,b)=>a+b,0)/intervals.length;
+ const spm=60/avg;
+ const speed=1/(avg+0.075);
+ const adjusted=speed/measureFactor();
+ lastMeasuredSpeed=adjusted;
+ document.getElementById("measureSpm").textContent=String(Math.round(spm));
+ document.getElementById("measureSpeed").textContent=speed.toFixed(2)+" m/s";
+ document.getElementById("measureAdjusted").textContent=adjusted.toFixed(2)+" m/s";
+ document.getElementById("measureStatus").textContent=count<4?"Early estimate — keep tapping. Four or more taps are recommended.":"Estimate based on "+(count-1)+" footstep intervals.";
+ const matches=measuredCandidates(adjusted);
+ const target=document.getElementById("measureMatches");
+ if(!matches.length){target.innerHTML='<span class="none">No currently included, uncrossed speed entries are close to this estimate. Try more taps or check your difficulty setting.</span>';return}
+ const unique=[...new Map(matches.map(m=>[m.name+"|"+m.state,m])).values()];
+ target.innerHTML='<b>Possible matches (approx.):</b><br>'+unique.map(m=>`<span class="possible">${m.name} — ${m.state}</span>`).join("");
+ if(document.getElementById("measureLos").checked)target.insertAdjacentHTML("beforeend",'<p class="small">Line of sight may have accelerated the ghost. Treat these as approximate; compare against the ghost’s line-of-sight speed range.</p>');
+}
+function tapFootstep(){const now=performance.now();if(footstepTimes.length&&now-footstepTimes[footstepTimes.length-1]<100)return;footstepTimes.push(now);updateMeasure()}
+tapButton.addEventListener("click",tapFootstep);
+document.getElementById("resetFootsteps").addEventListener("click",()=>{footstepTimes.length=0;updateMeasure()});
+document.getElementById("measureDifficulty").addEventListener("change",updateMeasure);
+document.getElementById("measureBloodMoon").addEventListener("change",updateMeasure);
+document.getElementById("measureLos").addEventListener("change",()=>{if(lastMeasuredSpeed!==null)updateMeasure()});
+document.addEventListener("keydown",e=>{const tag=(e.target.tagName||"").toLowerCase();if((e.key.toLowerCase()==="t")&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!['input','textarea','select','button'].includes(tag)&&document.getElementById("ghostModal").hidden)tapFootstep()});
+
+</script>
+</body>
+</html>
